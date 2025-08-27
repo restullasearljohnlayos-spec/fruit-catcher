@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fruit Catcher</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #f0f8ff;
+      font-family: sans-serif;
+    }
+    #gameCanvas {
+      background: #87ceeb;
+      display: block;
+      margin: 0 auto;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 24px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="480" height="640"></canvas>
+  <div id="score">Score: 0</div>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const basket = { x: 200, y: 580, width: 80, height: 20 };
+    const fruits = [];
+    let score = 0;
+
+    function drawBasket() {
+      ctx.fillStyle = '#8b4513';
+      ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+    }
+
+    function drawFruit(fruit) {
+      ctx.beginPath();
+      ctx.arc(fruit.x, fruit.y, fruit.radius, 0, Math.PI * 2);
+      ctx.fillStyle = fruit.color;
+      ctx.fill();
+      ctx.closePath();
+    }
+
+    function spawnFruit() {
+      const radius = 10 + Math.random() * 10;
+      const x = Math.random() * (canvas.width - radius * 2) + radius;
+      const color = ['red', 'orange', 'yellow', 'green'][Math.floor(Math.random() * 4)];
+      fruits.push({ x, y: 0, radius, color });
+    }
+
+    function updateFruits() {
+      for (let i = fruits.length - 1; i >= 0; i--) {
+        fruits[i].y += 3;
+        if (
+          fruits[i].y + fruits[i].radius > basket.y &&
+          fruits[i].x > basket.x &&
+          fruits[i].x < basket.x + basket.width
+        ) {
+          fruits.splice(i, 1);
+          score++;
+          document.getElementById('score').textContent = 'Score: ' + score;
+        } else if (fruits[i].y > canvas.height) {
+          fruits.splice(i, 1);
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBasket();
+      fruits.forEach(drawFruit);
+      updateFruits();
+    }
+
+    function gameLoop() {
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    setInterval(spawnFruit, 1000);
+    gameLoop();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') basket.x -= 20;
+      if (e.key === 'ArrowRight') basket.x += 20;
+      basket.x = Math.max(0, Math.min(canvas.width - basket.width, basket.x));
+    });
+  </script>
+</body>
+</html>
